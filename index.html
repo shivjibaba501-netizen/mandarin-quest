@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b48"><meta name="description" content="Mandarin pronunciation practice with tone feedback">
+<link rel="manifest" href="manifest.json">
+<title>Mandarin Quest</title>
+<style>
+:root{--navy:#172b48;--blue:#2d527d;--ink:#172337;--muted:#65748a;--paper:#f4f7fb;--line:#dce4ef;--green:#18865b;--gold:#d28a20}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#172b48,#315b86);color:white;padding:22px 18px 25px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:2px;opacity:.85}.level{font-size:12px;background:#ffffff22;padding:7px 10px;border-radius:20px}
+h1{font-size:29px;margin:15px 0 4px}.sub{color:#d6e4f4;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.stat{background:#ffffff18;padding:11px;border-radius:13px}.stat b{display:block;font-size:21px}.stat small{color:#d6e4f4}
+main{max-width:650px;margin:auto;padding:16px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 3px 12px #18345109}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:13px}.pill{font-size:11px;color:#216348;background:#e5f5ed;padding:6px 9px;border-radius:20px}
+.progress{height:7px;background:#e9eef5;border-radius:8px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:#4a9b78;width:0}
+.word{text-align:center;padding:18px 0 10px}.hanzi{font-size:58px;font-weight:700;line-height:1.15}.pinyin{font-size:20px;color:#315b86;margin-top:7px}.meaning{color:var(--muted);margin-top:5px}
+button{border:0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:650;cursor:pointer;background:var(--navy);color:white}
+button.secondary{background:#eaf0f7;color:#244263}button.green{background:#18865b}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.actions button:last-child{grid-column:1/-1}
+.tonebox{background:#f5f8fc;border-radius:13px;padding:12px;margin-top:12px}.tone-title{font-weight:700;font-size:13px}.tone-desc{font-size:12px;color:var(--muted);margin-top:4px}
+canvas{width:100%;height:110px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.feedback{margin-top:12px;padding:12px;border-radius:12px;background:#f1f5fa;font-size:13px;line-height:1.5}.score{font-size:30px;font-weight:750;color:var(--blue)}
+.lessonlist{display:flex;flex-direction:column;gap:8px}.lesson{display:flex;align-items:center;justify-content:space-between;padding:11px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 20px 28px}
+.notice{font-size:12px;color:#7a581b;background:#fff5df;border-radius:12px;padding:11px;line-height:1.45}
+@media(min-width:600px){main{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">汉语冒险 · MANDARIN QUEST</div><div class="level" id="levelTag">LEVEL 1</div></div><h1>Speak your way up.</h1><div class="sub">Listen · Speak · Check tones · Remember</div>
+<div class="stats"><div class="stat"><b id="xp">0</b><small>XP</small></div><div class="stat"><b id="mastered">0</b><small>Mastered</small></div><div class="stat"><b id="streak">0</b><small>Best attempts</small></div></div></header>
+<main>
+<section class="card">
+<div class="row"><div><div class="muted">YOUR CURRENT MISSION</div><b id="lessonName">World 1 · Tone foundations</b></div><span class="pill" id="itemCount">1 / 12</span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="word"><div class="hanzi" id="hanzi">妈</div><div class="pinyin" id="pinyin">mā · mā</div><div class="meaning" id="meaning">mother</div></div>
+<div class="row"><button class="secondary" id="listen">▶ Hear Mandarin</button><span class="muted" id="toneLabel">Tone 1 · high and level</span></div>
+<div class="tonebox"><div class="tone-title">Your speaking mission</div><div class="tone-desc" id="hint">Keep your pitch high and steady.</div><div class="actions"><button class="green" id="record">🎙 Record my voice</button><button class="secondary" id="stop" disabled>Stop recording</button><button class="secondary" id="again">↻ Hear it again</button></div><div id="recordState" class="muted" style="margin-top:9px">Allow microphone access when asked. Use a quiet room.</div><canvas id="chart" width="560" height="150"></canvas><div class="muted" style="margin-top:6px">Pitch contour: reference shape vs. your voice (estimated)</div><div id="feedback" class="feedback" aria-live="polite">Listen first, then record yourself. Your tone score appears here.</div></div>
+<div class="actions"><button class="secondary" id="retry">Practice this again</button><button id="next">Next challenge →</button></div>
+</section>
+<section class="card"><div class="row"><b>Level map</b><span class="muted">Unlock as you practise</span></div><div class="lessonlist" style="margin-top:12px" id="map"></div></section>
+<div class="notice">Pronunciation scores are practice estimates based on your pitch contour. They are not a certified native-speaker rating. Browser speech synthesis supplies reference audio when a Chinese voice is installed; microphone analysis works best in Chrome over HTTPS.</div>
+</main>
+<footer>Mandarin Quest · Beginner build · Your progress is saved on this device when browser storage is available.</footer>
+<script>
+const lessons=[
+{world:"World 1 · Tone foundations",items:[
+["妈","mā","mother",1],["麻","má","hemp; numb",2],["马","mǎ","horse",3],["骂","mà","to scold",4],
+["书","shū","book",1],["人","rén","person",2],["好","hǎo","good",3],["大","dà","big",4],
+["天","tiān","sky; day",1],["来","lái","to come",2],["我","wǒ","I; me",3],["是","shì","to be",4]]},
+{world:"World 2 · Useful words",items:[
+["吃","chī","to eat",1],["茶","chá","tea",2],["水","shuǐ","water",3],["去","qù","to go",4],
+["听","tīng","to listen",1],["谁","shéi","who",2],["想","xiǎng","to want; think",3],["看","kàn","to look; watch",4]]},
+{world:"World 3 · Short expressions",items:[
+["你好","nǐ hǎo","hello",3],["谢谢","xièxie","thank you",4],["再见","zàijiàn","goodbye",4],["我很好","wǒ hěn hǎo","I am very well",3]]}
+];
+const toneInfo={1:["high and level","Keep your pitch high and steady."],2:["rising","Start mid and glide upward, like asking a question."],3:["dipping","Let the pitch fall, then rise. In natural speech it may be a low dip."],4:["sharp falling","Start high and fall firmly and quickly."]};
+let index=0,world=0,xp=0,mastered=new Set(),best=0,stream=null,ctx=null,raf=null,recording=false,frames=[],startTime=0;
+const $=id=>document.getElementById(id);
+function current(){return lessons[world].items[index]}
+function render(){
+ const a=current(),t=a[3];$("hanzi").textContent=a[0];$("pinyin").textContent=a[1];$("meaning").textContent=a[2];
+ $("lessonName").textContent=lessons[world].world;$("itemCount").textContent=(index+1)+" / "+lessons[world].items.length;
+ $("toneLabel").textContent="Tone "+t+" · "+toneInfo[t][0];$("hint").textContent=toneInfo[t][1];
+ $("levelTag").textContent="LEVEL "+(world+1);$("bar").style.width=((index+1)/lessons[world].items.length*100)+"%";
+ $("xp").textContent=xp;$("mastered").textContent=mastered.size;$("streak").textContent=best;
+ $("feedback").textContent="Listen first, then record yourself. Your tone score appears here.";
+ $("recordState").textContent="Allow microphone access when asked. Use a quiet room.";draw([]);
+ $("map").innerHTML=lessons.map((l,i)=>`<div class="lesson"><span>${i+1}. ${l.world.split("·")[1]}</span><b>${i===0?"● Available":i<=world?"✓ Unlocked":"🔒 Locked"}</b></div>`).join("");
+}
+function speak(){const u=new SpeechSynthesisUtterance(current()[0]);u.lang="zh-CN";u.rate=.78;const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().startsWith("zh"));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
+$("listen").onclick=speak;$("again").onclick=speak;
+function expected(t){return ({1:[.78,.78,.78,.78,.78,.78,.78,.78],2:[.25,.32,.42,.53,.65,.76,.88,.98],3:[.55,.34,.18,.12,.18,.38,.65,.86],4:[.98,.85,.69,.52,.35,.22,.12,.08]})[t]}
+function draw(user){
+ const c=$("chart"),g=c.getContext("2d"),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.strokeStyle="#e7edf5";g.lineWidth=1;for(let y=20;y<h;y+=25){g.beginPath();g.moveTo(20,y);g.lineTo(w-12,y);g.stroke()}
+ const ref=expected(current()[3]);function line(arr,color){g.beginPath();arr.forEach((v,i)=>{let x=24+i*(w-48)/(arr.length-1),y=12+(1-v)*(h-28);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=color;g.lineWidth=4;g.lineCap="round";g.stroke()}
+ line(ref,"#2d72b8");if(user.length)line(user,"#e18a32");
+ g.font="12px system-ui";g.fillStyle="#2d72b8";g.fillText("Reference",24,14);if(user.length){g.fillStyle="#e18a32";g.fillText("Your voice",105,14)}
+}
+function pitch(frame,sr){
+ let n=frame.length,mean=0;for(let x of frame)mean+=x;mean/=n;let a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=frame[i]-mean;
+ let minLag=Math.floor(sr/400),maxLag=Math.floor(sr/75),bestLag=-1,bestCorr=0;
+ for(let lag=minLag;lag<=maxLag;lag++){let corr=0;for(let i=0;i<n-lag;i++)corr+=a[i]*a[i+lag];if(corr>bestCorr){bestCorr=corr;bestLag=lag}}
+ if(bestLag<0)return null;let energy=0;for(let v of a)energy+=v*v;if(energy/n<.000015)return null;
+ return sr/bestLag;
+}
+async function begin(){
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});
+ ctx=new (window.AudioContext||window.webkitAudioContext)();let src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+ const buf=new Float32Array(an.fftSize);frames=[];recording=true;startTime=performance.now();
+ $("record").disabled=true;$("stop").disabled=false;$("recordState").textContent="Recording… say the Chinese word naturally.";
+ function tick(){if(!recording)return;an.getFloatTimeDomainData(buf);let f=pitch(buf,ctx.sampleRate);if(f&&f>70&&f<450)frames.push({time:performance.now()-startTime,f});raf=requestAnimationFrame(tick)}
+ tick();setTimeout(()=>{if(recording)finish()},2600);
+ }catch(e){$("recordState").textContent="Microphone unavailable. Allow microphone permission and open this app through HTTPS in Chrome."}
+}
+function finish(){
+ if(!recording)return;recording=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();
+ $("record").disabled=false;$("stop").disabled=true;
+ const vals=frames.map(x=>x.f);if(vals.length<8){$("feedback").textContent="I couldn't hear a stable pitch. Try again in a quiet place, keeping the phone about an arm's length away.";return}
+ let sorted=[...vals].sort((a,b)=>a-b),lo=sorted[Math.floor(sorted.length*.1)],hi=sorted[Math.floor(sorted.length*.9)];
+ let norm=vals.map(v=>Math.max(0,Math.min(1,(v-lo)/(hi-lo||1))));
+ // Resample the voiced pitch track to eight points.
+ let sample=Array.from({length:8},(_,i)=>{let p=i*(norm.length-1)/7;let j=Math.floor(p),k=Math.min(norm.length-1,j+1);return norm[j]+(norm[k]-norm[j])*(p-j)});
+ draw(sample);
+ let ref=expected(current()[3]),err=sample.reduce((s,v,i)=>s+Math.abs(v-ref[i]),0)/8;
+ let score=Math.max(0,Math.round(100*(1-err*1.45)));
+ let advice=score>=82?"Good contour match. Repeat once later to check that it sticks.":score>=62?"Getting closer. Listen again and focus on the direction of your pitch.":"Try again slowly. Exaggerate the tone movement, then say it naturally.";
+ $("feedback").innerHTML=`<div class="score">${score}/100</div><b>Estimated tone-contour match</b><br>${advice}<br><span class="muted">This compares pitch shape only; it does not fully judge pronunciation, accent, consonants or vowel quality.</span>`;
+ best=Math.max(best,score);if(score>=82){let key=world+"-"+index;if(!mastered.has(key)){mastered.add(key);xp+=10} }$("xp").textContent=xp;$("mastered").textContent=mastered.size;$("streak").textContent=best;
+ try{localStorage.setItem("mq-save",JSON.stringify({xp,best,mastered:[...mastered]}))}catch(e){}
+}
+$("record").onclick=begin;$("stop").onclick=finish;
+$("retry").onclick=()=>{ $("feedback").textContent="Listen again, then record another attempt.";speak()};
+$("next").onclick=()=>{if(recording)finish();if(index<lessons[world].items.length-1)index++;else if(world<lessons.length-1){world++;index=0}else{world=0;index=0;$("feedback").textContent="You completed the current worlds. Keep revisiting lessons to strengthen recall."}render()};
+try{let s=JSON.parse(localStorage.getItem("mq-save")||"{}");xp=s.xp||0;best=s.best||0;mastered=new Set(s.mastered||[])}catch(e){}
+if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();speechSynthesis.getVoices();
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "Mandarin Quest",
+  "short_name": "Mandarin Quest",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#172b48",
+  "description": "Level-based Mandarin pronunciation and tone practice",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
